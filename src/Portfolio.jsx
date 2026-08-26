@@ -1619,9 +1619,9 @@ export default function Portfolio() {
       <div className="topnav">
         <div className="topnav-inner">
           <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); scrollTo("about"); }}>
-            <div className="brand-mark">D</div>
+            <div className="brand-mark">M</div>
             <div>
-              <div className="brand-name">Dhruvin Digital Systems</div>
+              <div className="brand-name">Max IT Solutions</div>
               <div className="brand-sub mono">SOFTWARE · CRM · ERP · AI · AUTOMATION</div>
             </div>
           </a>
