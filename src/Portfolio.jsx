@@ -12,6 +12,24 @@ import {
 /* DATA                                                                */
 /* ------------------------------------------------------------------ */
 
+/* Discipline color coding — mirrors how real engineering drawing sets
+   assign a distinct color per discipline (civil, structural, MEP...).
+   Each section below "owns" one of these the way a sheet index would. */
+const THEME = {
+  about:        "#1E3FA6", // blueprint blue
+  services:     "#6A3FA0", // violet
+  products:     "#B8842A", // drafting gold
+  process:      "#0E8F82", // teal
+  industries:   "#B0442F", // brick red
+  integrations: "#1C7FA6", // cyan
+  ai:           "#9A2E72", // plum
+  deployment:   "#3F7D4A", // green
+  why:          "#C1652E", // amber-orange
+  portfolio:    "#3651A0", // indigo
+  packages:     "#8A6A2F", // bronze
+  contact:      "#0B0E14", // ink
+};
+
 const SHEETS = [
   { id: "about", n: "02", label: "About" },
   { id: "services", n: "03", label: "Services" },
@@ -177,16 +195,6 @@ const PACKAGES = [
 /* SMALL PRIMITIVES                                                    */
 /* ------------------------------------------------------------------ */
 
-function Ticks({ count = 24 }) {
-  return (
-    <div className="ticks" aria-hidden="true">
-      {Array.from({ length: count }).map((_, i) => (
-        <span key={i} className="tick" />
-      ))}
-    </div>
-  );
-}
-
 function Crosshairs() {
   return (
     <>
@@ -195,6 +203,17 @@ function Crosshairs() {
       <span className="cross cross-bl" aria-hidden="true" />
       <span className="cross cross-br" aria-hidden="true" />
     </>
+  );
+}
+
+/* Animated tracing border — a dashed stroke that slowly travels the
+   perimeter of the sheet, like a plotter pen re-drawing the border.
+   Color is driven by the section's discipline color. */
+function TraceBorder() {
+  return (
+    <svg className="trace-border" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="0.75" y="0.75" width="calc(100% - 1.5px)" height="calc(100% - 1.5px)" />
+    </svg>
   );
 }
 
@@ -214,9 +233,11 @@ function SheetHeader({ n, title, kicker }) {
   );
 }
 
-function Sheet({ id, n, title, kicker, children, className = "" }) {
+function Sheet({ id, n, title, kicker, children, className = "", accent }) {
   return (
-    <section id={id} className={`sheet ${className}`}>
+    <section id={id} className={`sheet ${className}`} style={{ "--local": accent }}>
+      <span className="disc-tab" />
+      <TraceBorder />
       <Crosshairs />
       <div className="sheet-inner">
         <SheetHeader n={n} title={title} kicker={kicker} />
@@ -234,7 +255,6 @@ export default function Portfolio() {
   const [navOpen, setNavOpen] = useState(false);
   const [active, setActive] = useState("about");
   const [tab, setTab] = useState(SERVICE_TABS[0].key);
-  const refs = useRef({});
 
   useEffect(() => {
     const ids = ["about", ...SHEETS.map((s) => s.id)];
@@ -266,24 +286,23 @@ export default function Portfolio() {
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
         .kds-root {
-          --bg: #F5F6F9;
-          --surface: #FFFFFF;
-          --ink: #12151C;
+          --bg: #E4E7ED;
+          --surface: #F7F8FA;
+          --ink: #14171F;
           --ink-soft: #4B5566;
-          --ink-faint: #8A93A3;
-          --line: #D9DFEA;
-          --line-strong: #B7C0D1;
+          --ink-faint: #7C8598;
+          --line: #CBD2DE;
+          --line-strong: #A8B2C4;
           --primary: #1E3FA6;
           --primary-deep: #12296E;
           --accent: #0E8F82;
-          --paper-shadow: 0 1px 0 rgba(18,21,28,0.04);
           font-family: 'Inter', sans-serif;
           background: var(--bg);
           color: var(--ink);
           position: relative;
           background-image:
-            linear-gradient(var(--line) 1px, transparent 1px),
-            linear-gradient(90deg, var(--line) 1px, transparent 1px);
+            linear-gradient(rgba(90,102,130,0.10) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(90,102,130,0.10) 1px, transparent 1px);
           background-size: 40px 40px;
           background-position: -1px -1px;
         }
@@ -293,10 +312,14 @@ export default function Portfolio() {
         .kds-root a { color: inherit; text-decoration: none; }
         .kds-root button { font-family: inherit; cursor: pointer; }
 
+        @media (prefers-reduced-motion: reduce) {
+          .trace-border rect { animation: none !important; }
+        }
+
         /* ---------- NAV ---------- */
         .topnav {
           position: sticky; top: 0; z-index: 40;
-          background: rgba(245,246,249,0.9);
+          background: rgba(228,231,237,0.92);
           backdrop-filter: blur(8px);
           border-bottom: 1px solid var(--line-strong);
         }
@@ -310,7 +333,7 @@ export default function Portfolio() {
           width: 30px; height: 30px; border: 1.5px solid var(--ink);
           display: flex; align-items: center; justify-content: center;
           font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 13px;
-          position: relative;
+          position: relative; background: var(--surface);
         }
         .brand-mark::before, .brand-mark::after {
           content: ''; position: absolute; background: var(--primary);
@@ -324,7 +347,7 @@ export default function Portfolio() {
           font-size: 12.5px; font-weight: 500; color: var(--ink-soft);
           padding: 7px 10px; border-radius: 2px; transition: color .15s, background .15s;
         }
-        .nav-link:hover { color: var(--ink); background: rgba(30,63,166,0.06); }
+        .nav-link:hover { color: var(--ink); background: rgba(30,63,166,0.08); }
         .nav-link.is-active { color: var(--primary); }
         .nav-cta {
           display: none; align-items: center; gap: 6px;
@@ -348,7 +371,7 @@ export default function Portfolio() {
         .hero-eyebrow {
           display: inline-flex; align-items: center; gap: 8px;
           font-size: 11px; color: var(--primary); border: 1px solid var(--primary);
-          padding: 5px 10px; margin-bottom: 24px;
+          padding: 5px 10px; margin-bottom: 24px; background: rgba(30,63,166,0.06);
         }
         .hero h1 {
           font-size: clamp(34px, 6vw, 68px); font-weight: 700; line-height: 1.02;
@@ -374,7 +397,7 @@ export default function Portfolio() {
         }
         .hero-panel {
           margin-top: 56px; border: 1px solid var(--line-strong); background: var(--surface);
-          position: relative; padding: 28px;
+          position: relative; padding: 28px; box-shadow: 0 2px 14px rgba(20,23,31,0.06);
         }
         .hero-panel-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
         @media (min-width: 720px) { .hero-panel-grid { grid-template-columns: repeat(4,1fr); } }
@@ -384,13 +407,34 @@ export default function Portfolio() {
 
         /* ---------- SHEET (section) shell ---------- */
         .sheet {
-          max-width: 1200px; margin: 28px auto; position: relative;
+          max-width: 1200px; margin: 32px auto; position: relative;
           border: 1px solid var(--line-strong); background: var(--surface);
+          box-shadow: 0 2px 18px rgba(20,23,31,0.06);
         }
-        .sheet-inner { padding: 36px 24px 48px; }
-        @media (min-width: 720px) { .sheet-inner { padding: 48px 56px 64px; } }
+        .sheet-inner { padding: 36px 24px 48px 30px; }
+        @media (min-width: 720px) { .sheet-inner { padding: 48px 56px 64px 62px; } }
+
+        /* discipline color tab — like a binder index tab on a drawing set */
+        .disc-tab {
+          position: absolute; left: -1px; top: 28px; bottom: 28px; width: 4px;
+          background: var(--local, var(--primary)); z-index: 3;
+        }
+        @media (min-width: 720px) { .disc-tab { top: 40px; bottom: 40px; } }
+
+        /* animated tracing border, colored per section */
+        .trace-border { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
+        .trace-border rect {
+          fill: none;
+          stroke: var(--local, var(--primary));
+          stroke-width: 1.5;
+          stroke-dasharray: 10 9;
+          opacity: 0.55;
+          animation: trace 26s linear infinite;
+        }
+        @keyframes trace { to { stroke-dashoffset: -1000; } }
+
         .cross { position: absolute; width: 16px; height: 16px; z-index: 2; }
-        .cross::before, .cross::after { content:''; position: absolute; background: var(--line-strong); }
+        .cross::before, .cross::after { content:''; position: absolute; background: var(--local, var(--line-strong)); opacity: 0.8; }
         .cross::before { width: 100%; height: 1px; top: 50%; }
         .cross::after { height: 100%; width: 1px; left: 50%; }
         .cross-tl { top: -8px; left: -8px; }
@@ -399,9 +443,9 @@ export default function Portfolio() {
         .cross-br { bottom: -8px; right: -8px; }
 
         .sheet-header-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-faint); margin-bottom: 20px; }
-        .kicker { display: block; font-size: 11px; color: var(--primary); margin-bottom: 10px; }
+        .kicker { display: block; font-size: 11px; color: var(--local, var(--primary)); margin-bottom: 10px; font-weight: 500; }
         .sheet-title { font-size: clamp(24px, 3.4vw, 34px); font-weight: 700; margin: 0; }
-        .rule { height: 1px; background: var(--line-strong); margin: 24px 0 36px; }
+        .rule { height: 1px; background: linear-gradient(90deg, var(--local, var(--line-strong)) 0%, var(--line) 40%); margin: 24px 0 36px; opacity: 0.6; }
 
         /* ---------- ABOUT ---------- */
         .about-grid { display: grid; gap: 40px; }
@@ -409,7 +453,7 @@ export default function Portfolio() {
         .about-lede { font-size: 20px; line-height: 1.55; color: var(--ink); max-width: 44ch; }
         .cap-list { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 8px; }
         .cap-item { background: var(--surface); padding: 16px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 500; }
-        .cap-item svg { color: var(--primary); flex-shrink: 0; }
+        .cap-item svg { color: var(--local, var(--primary)); flex-shrink: 0; }
 
         /* ---------- SERVICES TABS ---------- */
         .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
@@ -421,7 +465,7 @@ export default function Portfolio() {
         .tab-panel { display: grid; gap: 32px; }
         @media (min-width: 780px) { .tab-panel { grid-template-columns: 0.9fr 1.1fr; } }
         .tab-intro-icon {
-          width: 46px; height: 46px; border: 1px solid var(--primary); color: var(--primary);
+          width: 46px; height: 46px; border: 1px solid var(--local, var(--primary)); color: var(--local, var(--primary));
           display: flex; align-items: center; justify-content: center; margin-bottom: 18px;
         }
         .tab-intro h3 { font-size: 24px; margin: 0 0 10px; }
@@ -430,13 +474,13 @@ export default function Portfolio() {
         .fit-line b { color: var(--ink-soft); font-weight: 600; }
         .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); align-content: start; }
         .item-cell { background: var(--surface); padding: 13px 14px; font-size: 13px; display: flex; align-items: center; gap: 9px; }
-        .item-cell .dot { width: 5px; height: 5px; background: var(--accent); flex-shrink: 0; }
+        .item-cell .dot { width: 5px; height: 5px; background: var(--local, var(--accent)); flex-shrink: 0; }
 
         /* ---------- PRODUCTS ---------- */
         .product-grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); }
         @media (min-width: 720px) { .product-grid { grid-template-columns: repeat(2,1fr); } }
         .product-card { background: var(--surface); padding: 28px; }
-        .product-icon { width: 40px; height: 40px; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--primary); }
+        .product-icon { width: 40px; height: 40px; border: 1px solid var(--ink); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--local, var(--primary)); }
         .product-card h3 { font-size: 19px; margin: 0 0 4px; }
         .product-tag { font-size: 12.5px; color: var(--ink-faint); margin-bottom: 16px; }
         .product-items { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -445,7 +489,7 @@ export default function Portfolio() {
         /* ---------- PROCESS ---------- */
         .process-row { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
         .process-step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--line); align-items: start; }
-        .process-step .mono { color: var(--primary); font-size: 13px; padding-top: 3px; }
+        .process-step .mono { color: var(--local, var(--primary)); font-size: 13px; padding-top: 3px; }
         .process-step h4 { font-size: 16px; margin: 0 0 4px; }
         .process-step p { font-size: 13.5px; color: var(--ink-soft); margin: 0; max-width: 60ch; }
 
@@ -453,31 +497,31 @@ export default function Portfolio() {
         .industry-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
         @media (min-width: 720px) { .industry-grid { grid-template-columns: repeat(4,1fr); } }
         .industry-card { background: var(--surface); padding: 22px 18px; }
-        .industry-card svg { color: var(--primary); margin-bottom: 12px; }
+        .industry-card svg { color: var(--local, var(--primary)); margin-bottom: 12px; }
         .industry-card h4 { font-size: 14.5px; margin: 0 0 6px; }
         .industry-card p { font-size: 11.5px; color: var(--ink-faint); margin: 0; line-height: 1.5; }
 
         /* ---------- INTEGRATIONS ---------- */
         .integration-row { display: flex; flex-wrap: wrap; gap: 10px; }
         .integration-chip { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 10px 15px; border: 1px solid var(--line-strong); background: var(--surface); }
-        .integration-chip svg { color: var(--accent); }
+        .integration-chip svg { color: var(--local, var(--accent)); }
 
         /* ---------- AI SECTION ---------- */
         .ai-flow { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; margin: 14px 0 20px; }
-        .flow-node { border: 1px solid var(--accent); color: var(--accent); padding: 7px 12px; background: rgba(14,143,130,0.06); }
+        .flow-node { border: 1px solid var(--local, var(--accent)); color: var(--local, var(--accent)); padding: 7px 12px; background: rgba(154,46,114,0.06); }
         .flow-arrow { color: var(--ink-faint); }
         .ai-grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 8px; }
         @media (min-width: 780px) { .ai-grid { grid-template-columns: repeat(3,1fr); } }
         .ai-card { background: var(--surface); padding: 24px; }
-        .ai-card svg { color: var(--accent); margin-bottom: 12px; }
+        .ai-card svg { color: var(--local, var(--accent)); margin-bottom: 12px; }
         .ai-card h4 { font-size: 15.5px; margin: 0 0 10px; }
-        .ai-example { font-size: 12.5px; color: var(--ink-soft); font-style: italic; border-left: 2px solid var(--accent); padding-left: 10px; margin-top: 10px; line-height: 1.5; }
+        .ai-example { font-size: 12.5px; color: var(--ink-soft); font-style: italic; border-left: 2px solid var(--local, var(--accent)); padding-left: 10px; margin-top: 10px; line-height: 1.5; }
 
         /* ---------- DEPLOYMENT ---------- */
         .deploy-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
         @media (min-width: 720px) { .deploy-grid { grid-template-columns: repeat(4,1fr); } }
         .deploy-card { background: var(--surface); padding: 24px 18px; text-align: left; }
-        .deploy-card svg { color: var(--primary); margin-bottom: 14px; }
+        .deploy-card svg { color: var(--local, var(--primary)); margin-bottom: 14px; }
         .deploy-card h4 { font-size: 15px; margin: 0 0 6px; }
         .deploy-card p { font-size: 12.5px; color: var(--ink-soft); margin: 0; line-height: 1.5; }
 
@@ -485,12 +529,12 @@ export default function Portfolio() {
         .why-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
         @media (min-width: 720px) { .why-grid { grid-template-columns: repeat(3,1fr); } }
         .why-card { background: var(--surface); padding: 24px; }
-        .why-card svg { color: var(--primary); margin-bottom: 12px; }
+        .why-card svg { color: var(--local, var(--primary)); margin-bottom: 12px; }
         .why-card h4 { font-size: 15px; margin: 0 0 6px; }
         .why-card p { font-size: 12.5px; color: var(--ink-soft); margin: 0; line-height: 1.5; }
 
         /* ---------- PORTFOLIO ---------- */
-        .project { border: 1px solid var(--line-strong); margin-bottom: 20px; padding: 24px; }
+        .project { border: 1px solid var(--line-strong); margin-bottom: 20px; padding: 24px; background: var(--surface); }
         @media (min-width: 720px) { .project { padding: 32px; } }
         .project:last-child { margin-bottom: 0; }
         .project-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -499,12 +543,12 @@ export default function Portfolio() {
         .tech-chip { font-size: 10.5px; padding: 4px 8px; border: 1px solid var(--line-strong); color: var(--ink-faint); }
         .project-body { display: grid; gap: 20px; margin-bottom: 18px; }
         @media (min-width: 780px) { .project-body { grid-template-columns: 1fr 1fr; } }
-        .project-block .mono { font-size: 10px; color: var(--primary); display: block; margin-bottom: 6px; }
+        .project-block .mono { font-size: 10px; color: var(--local, var(--primary)); display: block; margin-bottom: 6px; }
         .project-block p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.6; margin: 0; }
         .feature-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-        .feature-tag { font-size: 11px; background: rgba(30,63,166,0.06); color: var(--primary-deep); padding: 5px 9px; }
+        .feature-tag { font-size: 11px; background: rgba(54,81,160,0.08); color: var(--primary-deep); padding: 5px 9px; }
         .project-result { border-top: 1px solid var(--line); padding-top: 16px; font-size: 13.5px; display: flex; gap: 10px; align-items: flex-start; }
-        .project-result svg { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+        .project-result svg { color: var(--local, var(--accent)); flex-shrink: 0; margin-top: 2px; }
 
         /* ---------- PACKAGES ---------- */
         .pkg-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
@@ -512,7 +556,7 @@ export default function Portfolio() {
         .pkg-card { background: var(--surface); padding: 26px 20px; position: relative; }
         .pkg-card.featured { background: var(--ink); color: #fff; }
         .pkg-card.featured .pkg-fit, .pkg-card.featured .pkg-includes { color: rgba(255,255,255,0.7); }
-        .pkg-flag { position: absolute; top: 0; right: 0; background: var(--primary); color: #fff; font-size: 9.5px; padding: 4px 8px; }
+        .pkg-flag { position: absolute; top: 0; right: 0; background: var(--local, var(--primary)); color: #fff; font-size: 9.5px; padding: 4px 8px; }
         .pkg-tier { font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; margin-bottom: 16px; }
         .pkg-fit { font-size: 10px; color: var(--ink-faint); margin-bottom: 4px; }
         .pkg-includes { font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
@@ -528,11 +572,11 @@ export default function Portfolio() {
         .contact-services { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 40px; }
         .contact-services span { font-size: 11.5px; border: 1px solid rgba(255,255,255,0.25); padding: 6px 11px; color: rgba(255,255,255,0.75); }
         .contact-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 44px; }
-        .btn-on-dark {
+        .kds-root a.btn-on-dark {
           display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink);
           padding: 14px 24px; font-size: 13.5px; font-weight: 600; border: none;
         }
-        .btn-on-dark-ghost {
+        .kds-root a.btn-on-dark-ghost {
           display: inline-flex; align-items: center; gap: 8px; background: transparent; color: #fff;
           padding: 14px 24px; font-size: 13.5px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3);
         }
@@ -549,9 +593,9 @@ export default function Portfolio() {
       <div className="topnav">
         <div className="topnav-inner">
           <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); scrollTo("about"); }}>
-            <div className="brand-mark">K</div>
+            <div className="brand-mark">D</div>
             <div>
-              <div className="brand-name">Keystone Digital Systems</div>
+              <div className="brand-name">Dhruvin Digital Systems</div>
               <div className="brand-sub mono">SOFTWARE · CRM · ERP · AI · AUTOMATION</div>
             </div>
           </a>
@@ -605,7 +649,7 @@ export default function Portfolio() {
       </div>
 
       {/* ABOUT */}
-      <Sheet id="about" n="02" kicker="ABOUT US" title="We design software around your business — not the other way around.">
+      <Sheet id="about" n="02" kicker="ABOUT US" title="We design software around your business — not the other way around." accent={THEME.about}>
         <div className="about-grid">
           <p className="about-lede">
             We build business software that helps organizations digitize operations, automate repetitive
@@ -627,7 +671,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* SERVICES */}
-      <Sheet id="services" n="03" kicker="OUR SOFTWARE SERVICES" title="One partner across CRM, ERP, AI and engineering technology.">
+      <Sheet id="services" n="03" kicker="OUR SOFTWARE SERVICES" title="One partner across CRM, ERP, AI and engineering technology." accent={THEME.services}>
         <div className="tabs">
           {SERVICE_TABS.map((t) => (
             <button key={t.key} className={`tab-btn ${tab === t.key ? "is-active" : ""}`} onClick={() => setTab(t.key)}>
@@ -651,7 +695,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* PRODUCTS */}
-      <Sheet id="products" n="04" kicker="OUR PRODUCTS" title="Not just custom builds — ready platforms you can start on today.">
+      <Sheet id="products" n="04" kicker="OUR PRODUCTS" title="Not just custom builds — ready platforms you can start on today." accent={THEME.products}>
         <div className="product-grid">
           {PRODUCTS.map((p) => (
             <div className="product-card" key={p.name}>
@@ -667,7 +711,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* PROCESS */}
-      <Sheet id="process" n="05" kicker="HOW WE WORK" title="A six-stage process, from first conversation to ongoing support.">
+      <Sheet id="process" n="05" kicker="HOW WE WORK" title="A six-stage process, from first conversation to ongoing support." accent={THEME.process}>
         <div className="process-row">
           {PROCESS.map((p) => (
             <div className="process-step" key={p.n}>
@@ -679,7 +723,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* INDUSTRIES */}
-      <Sheet id="industries" n="06" kicker="INDUSTRY SOLUTIONS" title="Built for how each industry actually operates.">
+      <Sheet id="industries" n="06" kicker="INDUSTRY SOLUTIONS" title="Built for how each industry actually operates." accent={THEME.industries}>
         <div className="industry-grid">
           {INDUSTRIES.map((i) => (
             <div className="industry-card" key={i.name}>
@@ -692,7 +736,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* INTEGRATIONS */}
-      <Sheet id="integrations" n="07" kicker="INTEGRATION SERVICES" title="We connect to what you already use — we don't ask you to replace it.">
+      <Sheet id="integrations" n="07" kicker="INTEGRATION SERVICES" title="We connect to what you already use — we don't ask you to replace it." accent={THEME.integrations}>
         <div className="integration-row">
           {INTEGRATIONS.map((i) => (
             <div className="integration-chip" key={i}><Database size={13} />{i}</div>
@@ -701,7 +745,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* AI TRANSFORMATION */}
-      <Sheet id="ai" n="08" kicker="AI TRANSFORMATION" title="Turn your existing CRM or ERP into an AI-powered system.">
+      <Sheet id="ai" n="08" kicker="AI TRANSFORMATION" title="Turn your existing CRM or ERP into an AI-powered system." accent={THEME.ai}>
         <div className="ai-flow mono">
           <span className="flow-node">PDF</span><ArrowRight size={13} className="flow-arrow" />
           <span className="flow-node">AI</span><ArrowRight size={13} className="flow-arrow" />
@@ -728,7 +772,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* DEPLOYMENT */}
-      <Sheet id="deployment" n="09" kicker="DEPLOYMENT OPTIONS" title="Cloud, on-premise, hybrid or SaaS — your call.">
+      <Sheet id="deployment" n="09" kicker="DEPLOYMENT OPTIONS" title="Cloud, on-premise, hybrid or SaaS — your call." accent={THEME.deployment}>
         <div className="deploy-grid">
           {DEPLOYMENT.map((d) => (
             <div className="deploy-card" key={d.name}>
@@ -741,7 +785,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* WHY US */}
-      <Sheet id="why" n="10" kicker="WHY CHOOSE US" title="Six reasons companies build long-term with us.">
+      <Sheet id="why" n="10" kicker="WHY CHOOSE US" title="Six reasons companies build long-term with us." accent={THEME.why}>
         <div className="why-grid">
           {WHY_US.map((w) => (
             <div className="why-card" key={w.title}>
@@ -754,7 +798,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* PORTFOLIO */}
-      <Sheet id="portfolio" n="11" kicker="SELECTED PROJECTS" title="A few systems we've shipped, and what changed after.">
+      <Sheet id="portfolio" n="11" kicker="SELECTED PROJECTS" title="A few systems we've shipped, and what changed after." accent={THEME.portfolio}>
         {PROJECTS.map((p) => (
           <div className="project" key={p.name}>
             <div className="project-top">
@@ -778,7 +822,7 @@ export default function Portfolio() {
       </Sheet>
 
       {/* PACKAGES */}
-      <Sheet id="packages" n="12" kicker="SOFTWARE PACKAGES" title="A starting point — every build is scoped to what you actually need.">
+      <Sheet id="packages" n="12" kicker="SOFTWARE PACKAGES" title="A starting point — every build is scoped to what you actually need." accent={THEME.packages}>
         <div className="pkg-grid">
           {PACKAGES.map((p) => (
             <div className={`pkg-card ${p.featured ? "featured" : ""}`} key={p.tier}>
