@@ -324,11 +324,12 @@ export default function Portfolio() {
           border-bottom: 1px solid var(--line-strong);
         }
         .topnav-inner {
-          max-width: 1200px; margin: 0 auto;
+          max-width: 1280px; margin: 0 auto;
           display: flex; align-items: center; justify-content: space-between;
+          gap: 16px;
           padding: 14px 24px;
         }
-        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
         .brand-mark {
           width: 30px; height: 30px; border: 1.5px solid var(--ink);
           display: flex; align-items: center; justify-content: center;
@@ -340,19 +341,21 @@ export default function Portfolio() {
         }
         .brand-mark::before { width: 6px; height: 1.5px; top: -1.5px; left: -1.5px; }
         .brand-mark::after { width: 1.5px; height: 6px; top: -1.5px; left: -1.5px; }
-        .brand-name { font-weight: 600; font-size: 15px; }
-        .brand-sub { font-size: 10px; color: var(--ink-faint); }
-        .nav-links { display: none; gap: 2px; align-items: center; }
+        .brand-name { font-weight: 600; font-size: 15px; white-space: nowrap; }
+        .brand-sub { font-size: 10px; color: var(--ink-faint); white-space: nowrap; }
+        .nav-links { display: none; gap: 2px; align-items: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+        .nav-links::-webkit-scrollbar { display: none; }
         .nav-link {
-          font-size: 12.5px; font-weight: 500; color: var(--ink-soft);
-          padding: 7px 10px; border-radius: 2px; transition: color .15s, background .15s;
+          font-size: 12px; font-weight: 500; color: var(--ink-soft);
+          padding: 7px 9px; border-radius: 2px; transition: color .15s, background .15s;
+          white-space: nowrap; flex-shrink: 0;
         }
         .nav-link:hover { color: var(--ink); background: rgba(30,63,166,0.08); }
         .nav-link.is-active { color: var(--primary); }
         .nav-cta {
           display: none; align-items: center; gap: 6px;
           background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600;
-          padding: 9px 14px; border: none;
+          padding: 9px 14px; border: none; white-space: nowrap; flex-shrink: 0;
         }
         .nav-burger { display: flex; background: none; border: 1px solid var(--line-strong); padding: 8px; }
         @media (min-width: 960px) {
@@ -367,7 +370,7 @@ export default function Portfolio() {
         .mobile-menu a { display: block; padding: 10px 4px; font-size: 14px; border-bottom: 1px solid var(--line); }
 
         /* ---------- HERO ---------- */
-        .hero { max-width: 1200px; margin: 0 auto; padding: 64px 24px 40px; position: relative; }
+        .hero { max-width: 1200px; margin: 0 auto; padding: 64px 24px 40px; position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; }
         .hero-eyebrow {
           display: inline-flex; align-items: center; gap: 8px;
           font-size: 11px; color: var(--primary); border: 1px solid var(--primary);
@@ -375,15 +378,15 @@ export default function Portfolio() {
         }
         .hero h1 {
           font-size: clamp(34px, 6vw, 68px); font-weight: 700; line-height: 1.02;
-          max-width: 16ch; margin: 0 0 20px;
+          max-width: 16ch; margin: 0 auto 20px;
         }
-        .hero-lede { font-size: 17px; color: var(--ink-soft); max-width: 52ch; line-height: 1.6; margin-bottom: 32px; }
-        .hero-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; }
+        .hero-lede { font-size: 17px; color: var(--ink-soft); max-width: 52ch; line-height: 1.6; margin: 0 auto 32px; }
+        .hero-stack { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 40px; justify-content: center; }
         .stack-chip {
           font-size: 12px; padding: 7px 12px; border: 1px solid var(--line-strong);
           background: var(--surface); color: var(--ink-soft);
         }
-        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+        .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
         .btn-primary {
           display: inline-flex; align-items: center; gap: 8px;
           background: var(--ink); color: #fff; padding: 13px 22px; font-size: 13.5px; font-weight: 600; border: none;
@@ -398,6 +401,7 @@ export default function Portfolio() {
         .hero-panel {
           margin-top: 56px; border: 1px solid var(--line-strong); background: var(--surface);
           position: relative; padding: 28px; box-shadow: 0 2px 14px rgba(20,23,31,0.06);
+          width: 100%; text-align: left;
         }
         .hero-panel-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
         @media (min-width: 720px) { .hero-panel-grid { grid-template-columns: repeat(4,1fr); } }
