@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Building2, Cog, Sparkles, HardHat, PenTool, Globe, Smartphone, Workflow,
   Layers, Cloud, Shield, CheckCircle2, ArrowRight, Menu, X, Mail, Phone,
-  MessageCircle, ChevronRight, Ruler, Compass, FileText, Database,
+  MessageCircle, Ruler, Compass, FileText, Database,
   TrendingUp, Users, ClipboardList, Truck, GraduationCap, HeartPulse,
-  Factory, Briefcase, Server, RefreshCw, Search, BarChart3, Bot,
+  Factory, Briefcase, Server, RefreshCw, BarChart3, Bot,
   GitBranch, Boxes, MapPin, Send
 } from "lucide-react";
 
@@ -853,7 +853,7 @@ export default function Portfolio() {
           <div className="contact-actions">
             <a className="btn-on-dark" href="mailto:hello@keystonedigital.com"><Send size={14} /> Email us</a>
             <a className="btn-on-dark-ghost" href="tel:+10000000000"><Phone size={14} /> Call us</a>
-            <a className="btn-on-dark-ghost" href="#"><MessageCircle size={14} /> WhatsApp</a>
+            <a className="btn-on-dark-ghost" href="https://wa.me/10000000000" target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> WhatsApp</a>
           </div>
           <div className="contact-details">
             <div className="contact-detail"><Mail size={14} /> hello@keystonedigital.com</div>
